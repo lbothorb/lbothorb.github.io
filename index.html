@@ -103,52 +103,51 @@ let loadedActivity = null;
    Generic Bridge Request
 ----------------------------- */
 function sendBridgeRequest(command, payload = {}) {
+ return new Promise((resolve, reject) => {
 
-    return new Promise((resolve, reject) => {
+   if (!window.fsmHost) {
+     reject(new Error("FSM Host not available"));
+     return;
+   }
 
-        const requestId =
-            command + "-" + Date.now();
+   const requestId =
+     command + "-" + Date.now();
 
-        function listener(event) {
+   function listener(event) {
+     const response = event.detail;
 
-            const response = event.detail;
+     if (response.requestId === requestId) {
+       window.removeEventListener(
+         "fsmHostResponse",
+         listener
+       );
 
-            if (
-                response.requestId === requestId
-            ) {
+       if (response.success) {
+         resolve(response);
+       } else {
+         reject(response);
+       }
+     }
+   }
 
-                window.removeEventListener(
-                    "fsmHostResponse",
-                    listener
-                );
+   window.addEventListener(
+     "fsmHostResponse",
+     listener
+   );
 
-                if (response.success) {
-                    resolve(response);
-                } else {
-                    reject(response);
-                }
-            }
-        }
+   const request = {
+     apiVersion: 1,
+     apiKey: "your-api-key",
+     requestId,
+     command,
+     payload
+   };
 
-        window.addEventListener(
-            "fsmHostResponse",
-            listener
-        );
-
-        const request = {
-            apiVersion: 1,
-            apiKey: "your-api-key",
-            requestId,
-            command,
-            payload
-        };
-
-        window.fsmHost.postMessage(
-            JSON.stringify(request)
-        );
-    });
+   window.fsmHost.postMessage(
+     JSON.stringify(request)
+   );
+ });
 }
-
 /* -----------------------------
    Convert file to Base64
 ----------------------------- */
