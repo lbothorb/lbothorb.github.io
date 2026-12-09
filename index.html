@@ -96,19 +96,33 @@
 <div id="status"></div>
 
 <script>
-
 let loadedActivity = null;
 
+// Debug: catch JavaScript errors
+window.addEventListener("error", (event) => {
+  console.error("Global error:", event.error);
+});
+
+// Debug: catch Promise errors
+window.addEventListener("unhandledrejection", (event) => {
+  console.error(
+    "Unhandled promise rejection:",
+    event.reason
+  );
+});
+
 /* -----------------------------
-   Generic Bridge Request
+ Generic Bridge Request
 ----------------------------- */
+
 function sendBridgeRequest(command, payload = {}) {
  return new Promise((resolve, reject) => {
 
    if (!window.fsmHost) {
+     console.error("FSM Host not available");
      reject(new Error("FSM Host not available"));
      return;
-   }
+    }
 
    const requestId =
      command + "-" + Date.now();
@@ -352,6 +366,8 @@ function setStatus(
    Prefill current activity
 ----------------------------- */
 async function prefillCurrentActivity() {
+
+    console.log("window.fsmHost =", window.fsmHost);
 
     try {
 
