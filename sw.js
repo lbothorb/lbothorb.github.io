@@ -1,6 +1,5 @@
 const CACHE_NAME = "my-cache-v1";
 const cacheFiles = [
-  '/',
   '/index.html',
 ];
 
