@@ -2,9 +2,6 @@ const CACHE_NAME = "my-cache-v1";
 const cacheFiles = [
   '/',
   '/index.html',
-  '/app.js',
-  '/styles.css',
-  '/images/logo.png',
 ];
 
 self.addEventListener('install', event => {
